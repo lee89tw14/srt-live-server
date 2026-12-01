@@ -25,7 +25,8 @@
 #include "SLSLog.hpp"
 #include <cstring>
 #include <openssl/sha.h>
-#include <random>
+#include <openssl/rand.h>
+#include <stdexcept>
 #include <sstream>
 #include <iomanip>
 #include <sys/stat.h>
@@ -165,13 +166,21 @@ std::string CSLSDatabase::hashApiKey(const std::string& key) {
 std::string CSLSDatabase::generateApiKey() {
     const char charset[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     const int key_length = 32;
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dis(0, sizeof(charset) - 2);
+    const int charset_size = sizeof(charset) - 1;
+    // Bytes from 248 up would favour the first 8 characters, so they are skipped.
+    const int limit = 256 - 256 % charset_size;
     
     std::string key;
-    for (int i = 0; i < key_length; i++) {
-        key += charset[dis(gen)];
+    unsigned char buf[64];
+    while ((int)key.size() < key_length) {
+        if (RAND_bytes(buf, sizeof(buf)) != 1) {
+            throw std::runtime_error("RAND_bytes failed");
+        }
+        for (size_t i = 0; i < sizeof(buf) && (int)key.size() < key_length; i++) {
+            if (buf[i] < limit) {
+                key += charset[buf[i] % charset_size];
+            }
+        }
     }
     return key;
 }
