@@ -57,6 +57,8 @@ public:
     bool addStreamId(const std::string& publisher, const std::string& player, const std::string& description = "");
     bool deleteStreamId(const std::string& player);
     json getStreamIdMapping();
+    // Longest stream ID SRT carries (MAX_SID_LENGTH in libsrt)
+    static constexpr size_t MAX_STREAM_ID_LEN = 512;
     bool validateStreamId(const char* stream_id, bool is_publisher, char* mapped_id = nullptr);
 
     // Authentication & API management

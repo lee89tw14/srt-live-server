@@ -280,6 +280,15 @@ void CSLSApiServer::handleStreamIdsPost(const httplib::Request& req, httplib::Re
     std::string player = body["player"];
     std::string description = body.value("description", "");
     
+    if (publisher.size() > CSLSDatabase::MAX_STREAM_ID_LEN || player.size() > CSLSDatabase::MAX_STREAM_ID_LEN) {
+        res.status = 400;
+        json error;
+        error["status"] = "error";
+        error["message"] = "publisher and player must be at most " + std::to_string(CSLSDatabase::MAX_STREAM_ID_LEN) + " bytes";
+        res.set_content(error.dump(), "application/json");
+        return;
+    }
+    
     // Add to database
     if (CSLSDatabase::getInstance().addStreamId(publisher, player, description)) {
         json response;

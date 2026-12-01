@@ -89,7 +89,7 @@ Content-Type: application/json
     "message": "Stream ID added successfully"
   }
   ```
-- `400 Bad Request` - Invalid request body or missing required fields
+- `400 Bad Request` - Invalid request body, missing required fields, or a `publisher` or `player` longer than 512 bytes (the SRT stream ID limit)
 - `401 Unauthorized` - Invalid or missing API key
 - `403 Forbidden` - Insufficient permissions
 - `409 Conflict` - Stream ID with the given player ID already exists

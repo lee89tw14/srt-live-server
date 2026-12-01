@@ -457,8 +457,15 @@ bool CSLSDatabase::validateStreamId(const char* stream_id, bool is_publisher, ch
             // For player, check if the stream ID is a valid player ID and get mapped publisher ID
             for (const auto& stream : stream_ids) {
                 if (stream["player"] == stream_id) {
+                    std::string publisher = stream["publisher"].get<std::string>();
+                    // No SRT publisher can use a longer ID, and mapped_id is sized for SRT stream IDs.
+                    if (publisher.size() > MAX_STREAM_ID_LEN) {
+                        sls_log(SLS_LOG_ERROR, "[CSLSDatabase] Rejecting player '%s': its publisher ID is longer than %zu bytes",
+                                stream_id, MAX_STREAM_ID_LEN);
+                        return false;
+                    }
                     if (mapped_id != nullptr) {
-                        strcpy(mapped_id, stream["publisher"].get<std::string>().c_str());
+                        strcpy(mapped_id, publisher.c_str());
                     }
                     return true;
                 }

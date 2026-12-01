@@ -431,6 +431,7 @@ int CSLSListener::handler()
     // Port-based mode: stream ID is just the random value
     sls_conf_server_t* server_conf = (sls_conf_server_t*)m_conf;
     char mapped_stream_id[1024] = {0};
+    static_assert(sizeof(mapped_stream_id) > CSLSDatabase::MAX_STREAM_ID_LEN, "validateStreamId copies up to MAX_STREAM_ID_LEN bytes");
     
     // Validate stream ID
     if (!validate_stream_id(sid, mapped_stream_id)) {
