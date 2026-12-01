@@ -65,7 +65,7 @@ private :
 public :
     static int  create_instance();
     static int  destory_instance();
-    static void log(int level, const char *fmt, ...);
+    static void log(int level, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
     static void set_log_level(char *level);
     static void set_log_file(char * file_name);
 

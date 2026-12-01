@@ -179,7 +179,7 @@ int CSLSManager::start()
         
     	conf = (sls_conf_server_t *)conf->sibling;
     }
-    sls_log(SLS_LOG_INFO, "[%p]CSLSManager::start, init listeners, count=%d.", this, m_servers.size());
+    sls_log(SLS_LOG_INFO, "[%p]CSLSManager::start, init listeners, count=%zu.", this, m_servers.size());
 
     //create groups
 

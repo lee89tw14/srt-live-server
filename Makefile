@@ -7,7 +7,7 @@ LIBRARY_FILE = -lpthread -lz -lsrt -lcrypto -lsqlite3
 BIN_PATH = ./bin
 
 DEBUG = -g
-CFLAGS += $(DEBUG) -w -fcompare-debug-second 
+CFLAGS += $(DEBUG) -Wformat -Wformat-security -fcompare-debug-second 
 
 LOG_PATH = ./logs
 

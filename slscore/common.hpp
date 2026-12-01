@@ -28,6 +28,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <inttypes.h>
 #include <string>
 #include <vector>
 #include <unistd.h>

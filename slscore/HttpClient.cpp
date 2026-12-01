@@ -183,7 +183,7 @@ int  CHttpClient::check_timeout(int64_t cur_tm_ms)
 	if (NULL != m_callback) {
 		m_callback(this, HCT_RESPONSE_END, &m_response_info, m_callback_context);
 	}
-	sls_log(SLS_LOG_INFO, "[%p]CHttpClient::check_timeout, ok, url='%s', http_method='%s', content_len=%d, m_response_content_length=%d.",
+	sls_log(SLS_LOG_INFO, "[%p]CHttpClient::check_timeout, ok, url='%s', http_method='%s', content_len=%zu, m_response_content_length=%d.",
     		this, m_url, m_http_method, m_response_info.m_response_content.length(), m_response_info.m_response_content_length);
 
 	return SLS_OK;
@@ -248,7 +248,7 @@ int CHttpClient::parse_http_response(std::string &response)
 	if (m_response_info.m_response_header.size() > 0) {
 		m_response_info.m_response_content += response;
 		if (m_response_info.m_response_content_length == m_response_info.m_response_content.length()) {
-        	sls_log(SLS_LOG_INFO, "[%p]CHttpClient::parse_http_response, finished, url='%s', http_method='%s', content_len=%d.",
+        	sls_log(SLS_LOG_INFO, "[%p]CHttpClient::parse_http_response, finished, url='%s', http_method='%s', content_len=%zu.",
             		this, m_url, m_http_method, m_response_info.m_response_content.length());
 			m_end_tm_ms = sls_gettime_ms();
 			if (NULL != m_callback) {
@@ -298,7 +298,7 @@ int CHttpClient::parse_http_response(std::string &response)
     		if (NULL != m_callback) {
     			m_callback(this, HCT_RESPONSE_END, &m_response_info, m_callback_context);
     		}
-        	sls_log(SLS_LOG_INFO, "[%p]CHttpClient::parse_http_response, finished, url='%s', http_method='%s', content_len=%d.",
+        	sls_log(SLS_LOG_INFO, "[%p]CHttpClient::parse_http_response, finished, url='%s', http_method='%s', content_len=%zu.",
             		this, m_url, m_http_method, m_response_info.m_response_content.length());
     		return SLS_OK;
     	}
@@ -366,7 +366,7 @@ int CHttpClient::send()
             m_out_pos       = 0;
             m_out_data_len  = 0;
             sls_log(SLS_LOG_WARNING, "[%p]CHttpClient::send, write failed, m_url='%s', m_out_data_len=%d, but n=%d.",
-            		this, m_out_data_len, n);
+            		this, m_url, m_out_data_len, n);
             break;
         } else {
         	//continue;

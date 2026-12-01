@@ -318,7 +318,7 @@ int main(int argc, char* argv[])
     }
 
     //release all reload manager
-    sls_log(SLS_LOG_INFO, "exit, release reload_manager_list begin，count=%d.", reload_manager_list.size());
+    sls_log(SLS_LOG_INFO, "exit, release reload_manager_list begin，count=%zu.", reload_manager_list.size());
     std::list<CSLSManager *>::iterator it;
     for ( it = reload_manager_list.begin(); it != reload_manager_list.end(); it++)
     {

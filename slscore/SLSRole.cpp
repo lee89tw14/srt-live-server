@@ -384,7 +384,7 @@ void CSLSRole::check_hls_file()
          sprintf(ts_item, "#EXTINF:%0.3f,\n%s\n", d, m_record_hls_ts_filename);
          //update vod file
          if (0 == m_record_hls_vod_fd) {
-             sprintf(m_record_hls_vod_filename, "%s/vod-%lld.m3u8.extinfo", m_record_hls_path, cur_tm_ms/1000);
+             sprintf(m_record_hls_vod_filename, "%s/vod-%" PRId64 ".m3u8.extinfo", m_record_hls_path, cur_tm_ms/1000);
              struct stat stat_file;
              if (0 == stat(m_record_hls_vod_filename, &stat_file)) {
                  m_record_hls_vod_fd = ::open(m_record_hls_vod_filename, O_WRONLY|O_TRUNC, S_IRUSR | S_IWUSR | S_IXUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IXOTH);
@@ -398,7 +398,7 @@ void CSLSRole::check_hls_file()
          }
     }
     char full_ts_name[URL_MAX_LEN] = {0};
-    sprintf(m_record_hls_ts_filename, "%lld.ts", cur_tm_ms/1000);
+    sprintf(m_record_hls_ts_filename, "%" PRId64 ".ts", cur_tm_ms/1000);
     sprintf(full_ts_name, "%s/%s", m_record_hls_path, m_record_hls_ts_filename);
     m_record_hls_ts_fd = ::open(full_ts_name, O_WRONLY|O_CREAT, S_IRUSR | S_IWUSR | S_IXUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IXOTH);
     sls_log(SLS_LOG_INFO, "[%p]CSLSRole::check_hls_file, create ts file='%s', fd=%d.", this, full_ts_name, m_record_hls_ts_fd);
@@ -454,7 +454,7 @@ int CSLSRole::handler_read_data(int64_t *last_read_time)
     //read data
     int n = m_srt->libsrt_read(szData, TS_UDP_LEN);
 	if (n <= 0) {
-        sls_log(SLS_LOG_ERROR, "[%p]CSLSRole::handler_read_data, libsrt_read failure, n=%d.", this, n, TS_UDP_LEN);
+        sls_log(SLS_LOG_ERROR, "[%p]CSLSRole::handler_read_data, libsrt_read failure, n=%d.", this, n);
 	    return SLS_ERROR;
 	}
 
@@ -559,7 +559,7 @@ int CSLSRole::handler_write_data()
     while (remainer >= TS_UDP_LEN) {
         ret = write(m_data + m_data_pos, TS_UDP_LEN);
         if (ret < TS_UDP_LEN) {
-            sls_log(SLS_LOG_INFO, "[%p]CSLSRole::handler_write_data, write data failed, ret=%d, not %d.", this, len, ret, TS_UDP_LEN);
+            sls_log(SLS_LOG_INFO, "[%p]CSLSRole::handler_write_data, write data failed, ret=%d, not %d.", this, ret, TS_UDP_LEN);
             break;
         }
         m_data_pos += TS_UDP_LEN;
@@ -572,7 +572,7 @@ int CSLSRole::handler_write_data()
         return SLS_OK;
     }
     if (m_data_pos > m_data_len) {
-        sls_log(SLS_LOG_INFO, "[%p]CSLSRole::handler_write_data, write data, data error, m_data_pos=%d > m_data_len=%d.", this, len, m_data_pos, m_data_len);
+        sls_log(SLS_LOG_INFO, "[%p]CSLSRole::handler_write_data, write data, data error, m_data_pos=%d > m_data_len=%d.", this, m_data_pos, m_data_len);
     } else {
         //sls_log(SLS_LOG_TRACE, "[%p]CSLSRole::handler_write_data, write data, m_data_len=%d.", this, m_data_len);
     }
