@@ -11,14 +11,15 @@ ARG SRT_REF=3a5cd1aab55e5e73f98046372df33e3a73adfce7
 RUN git clone ${SRT_REPO} srt \
     && cd srt \
     && git checkout ${SRT_REF} \
-    && ./configure \
+    && ./configure --disable-apps --disable-static \
     && make -j$(nproc) \
     && make install
 
 # Clone and build SRT Live Server
 COPY . /tmp/srt-live-server
 RUN cd srt-live-server \
-    && make -j$(nproc)
+    && make -j$(nproc) \
+    && strip bin/sls /usr/local/lib/libsrt.so.*.*.*
 
 # Runtime image
 FROM alpine:3.24
@@ -30,8 +31,7 @@ RUN apk upgrade --no-cache \
     && apk add --no-cache libstdc++ libcrypto3 sqlite-libs zlib
 
 # Copy binaries from the builder stage
-COPY --from=builder /tmp/srt-live-server/bin /usr/local/bin
-COPY --from=builder /usr/local/bin/srt-* /usr/local/bin
+COPY --from=builder /tmp/srt-live-server/bin/sls /usr/local/bin/sls
 COPY --from=builder /usr/local/lib/libsrt* /usr/local/lib
 
 # copy configuration files
