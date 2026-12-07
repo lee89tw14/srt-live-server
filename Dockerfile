@@ -7,7 +7,7 @@ RUN apk add --no-cache linux-headers alpine-sdk cmake tcl openssl-dev zlib-dev s
 
 # Clone, build and install SRT with the SRTLA patches, pinned to one commit
 ARG SRT_REPO=https://github.com/lee89tw14/srt.git
-ARG SRT_REF=3a5cd1aab55e5e73f98046372df33e3a73adfce7
+ARG SRT_REF=1ad21fcd565d196d01e84d2f35bb7e31decf9593
 RUN git clone ${SRT_REPO} srt \
     && cd srt \
     && git checkout ${SRT_REF} \
