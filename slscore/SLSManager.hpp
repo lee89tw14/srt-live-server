@@ -33,7 +33,6 @@
 #include "SLSListener.hpp"
 #include "conf.hpp"
 #include "SLSMapData.hpp"
-#include "SLSMapRelay.hpp"
 
 #include "json.hpp"
 using json = nlohmann::json;
@@ -110,8 +109,6 @@ private:
 	int                           m_server_count;
 	CSLSMapData                  *m_map_data;
 	CSLSMapPublisher             *m_map_publisher;
-	CSLSMapRelay                 *m_map_puller;
-	CSLSMapRelay                 *m_map_pusher;
 
 	std::list<CSLSGroup    *>     m_workers;
 	int                           m_worker_threads;

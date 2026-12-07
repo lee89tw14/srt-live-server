@@ -32,10 +32,6 @@
 #include "SLSListener.hpp"
 #include "SLSPublisher.hpp"
 #include "SLSMapData.hpp"
-#include "SLSRelayManager.hpp"
-#include "SLSPullerManager.hpp"
-#include "SLSMapRelay.hpp"
-#include "SLSPusherManager.hpp"
 #include "SLSMapPublisher.hpp"
 #include "SLSDatabase.hpp"
 
@@ -60,8 +56,6 @@ CSLSManager::CSLSManager()
 
     m_map_data       = NULL;
     m_map_publisher  = NULL;
-    m_map_puller     = NULL;
-    m_map_pusher     = NULL;
 
 }
 
@@ -99,8 +93,6 @@ int CSLSManager::start()
     sls_conf_server_t * conf = conf_server;
     m_map_data      = new CSLSMapData[m_server_count];
     m_map_publisher = new CSLSMapPublisher[m_server_count];
-    m_map_puller    = new CSLSMapRelay[m_server_count];
-    m_map_pusher    = new CSLSMapRelay[m_server_count];
 
     //role list
     m_list_role = new CSLSRoleList;
@@ -121,8 +113,6 @@ int CSLSManager::start()
         p_pub->set_record_hls_path_prefix(conf_srt->record_hls_path_prefix);
         p_pub->set_map_data("", &m_map_data[i]);
         p_pub->set_map_publisher(&m_map_publisher[i]);
-        p_pub->set_map_puller(&m_map_puller[i]);
-        p_pub->set_map_pusher(&m_map_pusher[i]);
         p_pub->set_listener_type(true); // Publisher listener
         if (p_pub->init() != SLS_OK) {
             sls_log(SLS_LOG_INFO, "[%p]CSLSManager::start, p_pub->init failed.", this);
@@ -142,8 +132,6 @@ int CSLSManager::start()
             p_srtla->set_record_hls_path_prefix(conf_srt->record_hls_path_prefix);
             p_srtla->set_map_data("", &m_map_data[i]);
             p_srtla->set_map_publisher(&m_map_publisher[i]);
-            p_srtla->set_map_puller(&m_map_puller[i]);
-            p_srtla->set_map_pusher(&m_map_pusher[i]);
             p_srtla->set_listener_type(true); // Publisher listener
             p_srtla->set_srtla_mode(true);    // Enable SRTLA patches
             if (p_srtla->init() != SLS_OK) {
@@ -164,8 +152,6 @@ int CSLSManager::start()
         p_play->set_record_hls_path_prefix(conf_srt->record_hls_path_prefix);
         p_play->set_map_data("", &m_map_data[i]);
         p_play->set_map_publisher(&m_map_publisher[i]);
-        p_play->set_map_puller(&m_map_puller[i]);
-        p_play->set_map_pusher(&m_map_pusher[i]);
         p_play->set_listener_type(false); // Player listener
         if (p_play->init() != SLS_OK) {
             sls_log(SLS_LOG_INFO, "[%p]CSLSManager::start, p_play->init failed.", this);
@@ -425,16 +411,6 @@ int CSLSManager::stop()
     if (m_map_publisher) {
     	delete[] m_map_publisher;
     	m_map_publisher = NULL;
-    }
-
-    if (m_map_puller) {
-    	delete[] m_map_puller;
-    	m_map_puller = NULL;
-    }
-
-    if (m_map_pusher) {
-    	delete[] m_map_pusher;
-    	m_map_pusher = NULL;
     }
 
     //release rolelist

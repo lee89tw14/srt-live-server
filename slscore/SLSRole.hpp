@@ -85,7 +85,6 @@ public :
     bool        check_idle_streams_duration(int64_t cur_time_ms = 0);
 
     char      * get_streamid();
-    bool        is_reconnect();
 
     void        set_stat_info_base(std::string &v);
     virtual std::string get_stat_info();
@@ -135,7 +134,6 @@ protected:
     char          m_data[DATA_BUFF_SIZE];
     int           m_data_len;
     int           m_data_pos;
-    bool          m_need_reconnect;
     std::string   m_stat_info_base;
     CHttpClient  *m_http_client;
 

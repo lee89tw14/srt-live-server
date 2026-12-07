@@ -31,7 +31,6 @@
 #include "SLSEpollThread.hpp"
 #include "SLSRoleList.hpp"
 #include "SLSRole.hpp"
-#include "SLSMapRelay.hpp"
 #include "HttpClient.hpp"
 
 /**
@@ -65,11 +64,9 @@ private:
     CSLSRoleList                  *m_list_role;
     std::list<CSLSRole *>          m_list_wait_http_role;
     std::map<int, CSLSRole *>      m_map_role;
-    std::list<CSLSRelayManager *>  m_list_reconnect_relay_manager;
 
 
     void  idle_check();
-    void  check_reconnect_relay();
     void  check_invalid_sock();
     void  check_new_role();
     void  check_wait_http_role();

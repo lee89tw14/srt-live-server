@@ -213,7 +213,6 @@ int CSLSGroup::handler()
 void CSLSGroup::idle_check()
 {
 	check_wait_http_role();
-	check_reconnect_relay();
     check_invalid_sock();
     check_new_role();
 }
@@ -239,36 +238,6 @@ void CSLSGroup::check_wait_http_role()
         } else {
            role->handler();
         }
-    }
-}
-
-void CSLSGroup::check_reconnect_relay()
-{
-	int64_t cur_time_ms = sls_gettime_ms();//m_cur_time_microsec;
-
-	CSLSRelayManager * relay_manager = NULL;
-    std::list<CSLSRelayManager * >::iterator it_erase;
-    std::list<CSLSRelayManager * >::iterator it;
-    for ( it = m_list_reconnect_relay_manager.begin(); it != m_list_reconnect_relay_manager.end();)
-    {
-    	CSLSRelayManager * relay_manager = *it;
-        if (NULL == relay_manager)
-        {
-			sls_log(SLS_LOG_INFO, "[%p]CSLSGroup::check_reconnect_relay, worker_number=%d, remove invalid relay_manager.",
-					this, m_worker_number);
-    		it_erase = it;
-    		it ++;
-    		m_list_reconnect_relay_manager.erase(it_erase);
-        	continue;
-        }
-        int ret = relay_manager->reconnect(cur_time_ms);
-        if (SLS_OK != ret) {
-        	it ++;
-        	continue;
-        }
-		it_erase = it;
-		it ++;
-		m_list_reconnect_relay_manager.erase(it_erase);
     }
 }
 
@@ -305,15 +274,6 @@ void CSLSGroup::check_invalid_sock()
 		{
 			sls_log(SLS_LOG_INFO, "[%p]CSLSGroup::check_invalid_sock, worker_number=%d, %s=%p, invalid sock=%d, state=%d, role_map.size=%zu.",
 				  this, m_worker_number, role->get_role_name(), role, role->get_fd(), state, m_map_role.size());
-			//check relay
-			if (role->is_reconnect()) {
-				CSLSRelay * relay = (CSLSRelay *)role;
-				CSLSRelayManager * relay_manager = (CSLSRelayManager *)relay->get_relay_manager();
-				m_list_reconnect_relay_manager.push_back(relay_manager);
-				sls_log(SLS_LOG_INFO, "[%p]CSLSGroup::check_invalid_sock, worker_number=%d, %s=%p, need reconnect.",
-					  this, m_worker_number, role->get_role_name(), role);
-			}
-
 			role->uninit();
 			if (SLS_OK == role->check_http_client()) {
 				m_list_wait_http_role.push_back(role);

@@ -66,7 +66,6 @@ CSLSRole::CSLSRole()
     memset(m_data, 0, DATA_BUFF_SIZE);
     m_data_len        = 0;
     m_data_pos        = 0;
-    m_need_reconnect  = false;
     m_http_client     = NULL;
 
     sprintf(m_record_hls, "off");//default off
@@ -245,11 +244,6 @@ char * CSLSRole::get_streamid()
 		m_srt->libsrt_getsockopt(SRTO_STREAMID, "SRTO_STREAMID", m_streamid, &sid_size);
 	}
     return m_streamid;
-}
-
-bool CSLSRole::is_reconnect()
-{
-	return m_need_reconnect;
 }
 
 void CSLSRole::set_conf(sls_conf_base_t * conf)

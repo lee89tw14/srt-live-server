@@ -34,7 +34,6 @@
 #include "conf.hpp"
 #include "SLSRecycleArray.hpp"
 #include "SLSMapPublisher.hpp"
-#include "SLSMapRelay.hpp"
 
 /**
  * server conf
@@ -95,8 +94,6 @@ public :
 
     void set_role_list(CSLSRoleList *list_role);
     void set_map_publisher(CSLSMapPublisher * publisher);
-    void set_map_puller(CSLSMapRelay *map_puller);
-    void set_map_pusher(CSLSMapRelay *map_puller);
     void set_record_hls_path_prefix(char *path);
     void set_listener_type(bool is_publisher);
     void set_srtla_mode(bool is_srtla);
@@ -106,8 +103,6 @@ public :
 private:
     CSLSRoleList      * m_list_role;
     CSLSMapPublisher  * m_map_publisher;
-    CSLSMapRelay      * m_map_puller;
-    CSLSMapRelay      * m_map_pusher;
 
     CSLSMutex           m_mutex;
 

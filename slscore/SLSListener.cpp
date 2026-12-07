@@ -33,9 +33,6 @@
 #include "SLSLog.hpp"
 #include "SLSPublisher.hpp"
 #include "SLSPlayer.hpp"
-#include "SLSPullerManager.hpp"
-#include "SLSPusherManager.hpp"
-#include "SLSMapRelay.hpp"
 #include "common.hpp"
 #include "SLSDatabase.hpp"
 
@@ -95,8 +92,6 @@ CSLSListener::CSLSListener()
 
     m_list_role     = NULL;
     m_map_publisher = NULL;
-    m_map_puller    = NULL;
-    m_map_pusher    = NULL;
     m_idle_streams_timeout      = UNLIMITED_TIMEOUT;
     m_idle_streams_timeout_role = 0;
     m_stat_info = std::string("");
@@ -137,16 +132,6 @@ void CSLSListener::set_map_publisher(CSLSMapPublisher * publisher)
 	m_map_publisher = publisher;
 }
 
-void CSLSListener::set_map_puller(CSLSMapRelay *map_puller)
-{
-    m_map_puller     = map_puller;
-}
-
-void CSLSListener::set_map_pusher(CSLSMapRelay *map_pusher)
-{
-    m_map_pusher     = map_pusher;
-}
-
 void CSLSListener::set_record_hls_path_prefix(char *path)
 {
     if (path != NULL && strlen(path) > 0) {
@@ -176,16 +161,6 @@ int CSLSListener::init_conf_app()
 {
     sls_conf_server_t * conf_server;
 
-    if (NULL == m_map_puller) {
-        sls_log(SLS_LOG_ERROR, "[%p]CSLSListener::init_conf_app failed, m_map_puller is null.", this);
-        return SLS_ERROR;
-    }
-
-    if (NULL == m_map_pusher) {
-        sls_log(SLS_LOG_ERROR, "[%p]CSLSListener::init_conf_app failed, m_map_pusher is null.", this);
-        return SLS_ERROR;
-    }
-
     if (!m_conf) {
         sls_log(SLS_LOG_ERROR, "[%p]CSLSListener::init_conf_app failed, conf is null.", this);
         return SLS_ERROR;
@@ -200,33 +175,6 @@ int CSLSListener::init_conf_app()
     
     sls_log(SLS_LOG_INFO, "[%p]CSLSListener::init_conf_app, m_back_log=%d, m_idle_streams_timeout=%d.",
             this, m_back_log, m_idle_streams_timeout_role);
-
-    // Simplified: No domain/app configuration needed anymore
-    // Stream IDs are used directly without domain/app prefixes
-
-    // Handle relay configuration if present
-    sls_conf_relay_t * cr = (sls_conf_relay_t *)conf_server->child;
-    if (cr) {
-        while (cr) {
-            if (strcmp(cr->type, "pull") == 0 ) {
-                if (SLS_OK != m_map_puller->add_relay_conf("default", cr)) {
-                    sls_log(SLS_LOG_WARNING, "[%p]CSLSListener::init_conf_app, m_map_puller.add_app_conf failed. relay type='%s'.",
-                            this, cr->type);
-                }
-            }
-            else if (strcmp(cr->type, "push") == 0) {
-                if (SLS_OK != m_map_pusher->add_relay_conf("default", cr)) {
-                    sls_log(SLS_LOG_WARNING, "[%p]CSLSListener::init_conf_app, m_map_pusher.add_app_conf failed. relay type='%s'.",
-                            this, cr->type);
-                }
-            } else {
-                sls_log(SLS_LOG_ERROR, "[%p]CSLSListener::init_conf_app, wrong relay type='%s'.",
-                        this, cr->type);
-                return SLS_ERROR;
-            }
-            cr = (sls_conf_relay_t *)cr->sibling;
-        }
-    }
 
     return SLS_OK;
 }
@@ -465,50 +413,11 @@ int CSLSListener::handler()
         // This is a player listener, handle as player
         CSLSRole * pub = m_map_publisher->get_publisher(key_stream_name);
         if (NULL == pub) {
-        	//*
-        	//3.1 check pullers
-        	if (NULL == m_map_puller) {
-    			sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, refused, new role[%s:%d], stream='%s', publisher is NULL and m_map_puller is NULL.",
-    						this, peer_name, peer_port, key_stream_name);
-    			srt->libsrt_close();
-    			delete srt;
-    			return client_count;
-        	}
-        	CSLSRelayManager *puller_manager = m_map_puller->add_relay_manager(key_stream_name, stream_name);
-        	if (NULL == puller_manager) {
-    			sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, m_map_puller->add_relay_manager failed, new role[%s:%d], stream='%s', publisher is NULL, no puller_manager.",
-    						this, peer_name, peer_port, key_stream_name);
-    			srt->libsrt_close();
-    			delete srt;
-    			return client_count;
-        	}
-
-        	puller_manager->set_map_data(m_map_data);
-        	puller_manager->set_map_publisher(m_map_publisher);
-        	puller_manager->set_role_list(m_list_role);
-        	puller_manager->set_listen_port(m_port);
-
-        	if (SLS_OK != puller_manager->start()) {
-    			sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, puller_manager->start failed, new client[%s:%d], stream='%s'.",
-    						this, peer_name, peer_port, key_stream_name);
-    			srt->libsrt_close();
-    			delete srt;
-    			return client_count;
-            }
-    	    sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, puller_manager->start ok, new client[%s:%d], stream=%s.",
-	            this, peer_name, peer_port, key_stream_name);
-
-    	    pub = m_map_publisher->get_publisher(key_stream_name);
-            if (NULL == pub) {
-        	    sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, m_map_publisher->get_publisher failed, new client[%s:%d], stream=%s.",
-    	            this, peer_name, peer_port, key_stream_name);
-    			srt->libsrt_close();
-    			delete srt;
-    			return client_count;
-            } else {
-        	    sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, m_map_publisher->get_publisher ok, pub=%p, new client[%s:%d], stream=%s.",
-    	            this, pub, peer_name, peer_port, key_stream_name);
-            }
+            sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, refused, new role[%s:%d], stream='%s', publisher is NULL.",
+                    this, peer_name, peer_port, key_stream_name);
+            srt->libsrt_close();
+            delete srt;
+            return client_count;
         }
 
         //3.2 handle new play
@@ -603,26 +512,6 @@ int CSLSListener::handler()
         m_list_role->push(pub);
         sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, new publisher[%s:%d], key_stream_name=%s.",
                 this, peer_name, peer_port, key_stream_name);
-
-        //5. check pusher
-        if (NULL == m_map_pusher) {
-            return client_count;
-        }
-        CSLSRelayManager *pusher_manager = m_map_pusher->add_relay_manager(key_stream_name, stream_name);
-        if (NULL == pusher_manager) {
-            sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, m_map_pusher->add_relay_manager failed, new role[%s:%d], key_stream_name=%s.",
-                        this, peer_name, peer_port, key_stream_name);
-            return client_count;
-        }
-        pusher_manager->set_map_data(m_map_data);
-        pusher_manager->set_map_publisher(m_map_publisher);
-        pusher_manager->set_role_list(m_list_role);
-        pusher_manager->set_listen_port(m_port);
-
-        if (SLS_OK != pusher_manager->start()) {
-            sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, pusher_manager->start failed, new role[%s:%d], key_stream_name=%s.",
-                        this, peer_name, peer_port, key_stream_name);
-        }
     }
     
     return client_count;
