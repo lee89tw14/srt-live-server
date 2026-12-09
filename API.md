@@ -36,11 +36,11 @@ GET /health
 {
   "status": "ok",
   "service": "srt-live-server",
-  "version": "1.5.0"
+  "version": "1.5.4"
 }
 ```
 
-`version` is a constant in `slscore/version.hpp`. It has stayed at `1.5.0` through the 1.5.x releases, so it does not identify the build.
+`version` comes from `slscore/version.hpp`. Since 1.5.3 it matches the release; 1.5.0 to 1.5.2 all reported `1.5.0`.
 
 ### Stream IDs Management
 
