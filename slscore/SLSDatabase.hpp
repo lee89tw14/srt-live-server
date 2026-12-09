@@ -69,6 +69,8 @@ public:
 
     // Get publisher from player ID with caching
     std::string getPublisherFromPlayer(const std::string& player_id);
+    // First player ID paired with a publisher ID, "" when there is none
+    std::string getPlayerFromPublisher(const std::string& publisher_id);
 
 
     // Singleton pattern

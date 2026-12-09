@@ -50,8 +50,6 @@ char             on_event_url[URL_MAX_LEN];
 char             stream_ids_file[URL_MAX_LEN]; // Path to stream IDs JSON file
 // Publisher specific settings
 int              publisher_exit_delay;
-char             record_hls[SHORT_STR_MAX_LEN];
-int              record_hls_segment_duration;
 SLS_CONF_DYNAMIC_DECLARE_END
 
 /**
@@ -69,8 +67,6 @@ SLS_SET_CONF(server, string, on_event_url,         "on connect/close http url", 
 SLS_SET_CONF(server, string, stream_ids_file,      "path to stream IDs JSON file", 1, URL_MAX_LEN-1),
 // Publisher specific settings
 SLS_SET_CONF(server, int,    publisher_exit_delay, "delay exit time, unit second.", 1, 300),
-SLS_SET_CONF(server, string, record_hls,           "record_hls switch", 1, SHORT_STR_MAX_LEN-1),
-SLS_SET_CONF(server, int,    record_hls_segment_duration, "record_hls_segment_duration", 1, 3600),
 SLS_CONF_CMD_DYNAMIC_DECLARE_END
 
 
@@ -94,7 +90,6 @@ public :
 
     void set_role_list(CSLSRoleList *list_role);
     void set_map_publisher(CSLSMapPublisher * publisher);
-    void set_record_hls_path_prefix(char *path);
     void set_listener_type(bool is_publisher);
     void set_srtla_mode(bool is_srtla);
 
@@ -109,7 +104,6 @@ private:
     int                 m_idle_streams_timeout_role;
     std::string 		m_stat_info;
     char                m_http_url_role[URL_MAX_LEN];
-    char                m_record_hls_path_prefix[URL_MAX_LEN];
     bool                m_is_publisher_listener;
     bool                m_is_srtla_listener;
     char                m_stream_id_json_path[URL_MAX_LEN];

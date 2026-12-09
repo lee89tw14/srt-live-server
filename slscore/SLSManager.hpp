@@ -47,7 +47,10 @@ int              worker_threads;
 int              worker_connections;
 char             stat_post_url[URL_MAX_LEN];
 int              stat_post_interval;
-char             record_hls_path_prefix[URL_MAX_LEN];
+char             record[SHORT_STR_MAX_LEN];
+char             record_path[URL_MAX_LEN];
+int              record_max_days;
+int              record_max_gb;
 int              http_port;
 char             cors_header[URL_MAX_LEN];
 char             database_path[URL_MAX_LEN];
@@ -68,7 +71,10 @@ SLS_SET_CONF(srt, int,    worker_threads,              "count of worker thread, 
 SLS_SET_CONF(srt, int,    worker_connections,          "", 1, 1024),
 SLS_SET_CONF(srt, string, stat_post_url,               "statistic info post url", 1, URL_MAX_LEN-1),
 SLS_SET_CONF(srt, int,    stat_post_interval,          "interval of statistic info post.", 1, 60),
-SLS_SET_CONF(srt, string, record_hls_path_prefix,      "hls path prefix", 1, URL_MAX_LEN-1),
+SLS_SET_CONF(srt, string, record,                      "on: write each publish session to a .ts file", 1, SHORT_STR_MAX_LEN-1),
+SLS_SET_CONF(srt, string, record_path,                 "directory for recordings", 1, URL_MAX_LEN-1),
+SLS_SET_CONF(srt, int,    record_max_days,             "delete recordings older than this, 0 = keep", 0, 36500),
+SLS_SET_CONF(srt, int,    record_max_gb,               "delete the oldest recordings above this total, 0 = no cap", 0, 1000000),
 SLS_SET_CONF(srt, int,    http_port,                   "rest api port", 1, 65535),
 SLS_SET_CONF(srt, string, cors_header,                 "cors header", 1, URL_MAX_LEN-1),
 SLS_SET_CONF(srt, string, database_path,               "sqlite database path", 1, URL_MAX_LEN-1),
