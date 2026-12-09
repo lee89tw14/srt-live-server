@@ -38,23 +38,21 @@ runs:
         username: ${{ inputs.username }}
         password: ${{ inputs.password }}
     
-    # Determine additional tag based on branch
+    # :latest only moves for a stable release built from main; anything
+    # else (pre-release, other branch, non-release run) gets just its version tag.
     - name: Set additional tag
       id: set-tag
       shell: bash
       run: |
-        # Determine branch first
         if [[ "${{ github.event_name }}" == "release" && -n "${{ github.event.release.target_commitish }}" ]]; then
           BRANCH="${{ github.event.release.target_commitish }}"
         else
           BRANCH="${{ github.ref_name }}"
         fi
-        
-        # Set tag based on branch
-        if [[ "$BRANCH" == "main" ]]; then
-          echo "TAG=latest" >> $GITHUB_OUTPUT
+        if [[ "${{ github.event_name }}" == "release" && "$BRANCH" == "main" && "${{ github.event.release.prerelease }}" != "true" ]]; then
+          echo "EXTRA=${{ inputs.repository }}/${{ inputs.image-name }}:latest" >> $GITHUB_OUTPUT
         else
-          echo "TAG=next" >> $GITHUB_OUTPUT
+          echo "EXTRA=" >> $GITHUB_OUTPUT
         fi
 
     - name: Build and Push
@@ -65,7 +63,7 @@ runs:
         file: Dockerfile
         tags: |
           ${{ inputs.repository }}/${{ inputs.image-name }}:${{ inputs.image-version }}
-          ${{ inputs.repository }}/${{ inputs.image-name }}:${{ steps.set-tag.outputs.TAG }}
+          ${{ steps.set-tag.outputs.EXTRA }}
         push: ${{ inputs.push == 'true' }}
         cache-from: type=gha,scope=${{ inputs.image-name }}-${{ inputs.image-version }}
         cache-to: type=gha,mode=max,scope=${{ inputs.image-name }}-${{ inputs.image-version }}
