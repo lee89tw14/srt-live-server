@@ -37,6 +37,7 @@ struct SLSRecycleArrayID
     int   nReadPos;
     int   nDataCount;
     bool  bFirst;
+    uint64_t nGeneration;  // which CSLSRecycleArray nReadPos points into
 };
 
 
@@ -63,7 +64,7 @@ private:
     int       m_nDataCount;
     int       m_nWritePos;
     int64_t   m_last_read_time;
-
+    const uint64_t m_nGeneration;  // unique per array: a publisher that reconnects gets a new one
 
     CSLSRWLock m_rwclock;
 
