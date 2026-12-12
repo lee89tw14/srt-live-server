@@ -23,7 +23,6 @@
  */
 
 
-#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -74,18 +73,9 @@ const char * sls_conf_set_int(const char *v, sls_conf_cmd_t *cmd, void *conf)
 
     np = (int *) (p + cmd->offset);
 
-    // A value that is not a whole number is an error, not 0: a typo such as
-    // "record_max_days seven" must not silently turn a limit off.
-    char *end = NULL;
-    errno = 0;
-    long n = strtol(v, &end, 10);
-    while (end && (*end == ' ' || *end == '\t'))
-        end++;
-    if (end == v || errno != 0 || (end && *end != '\0'))
-        return SLS_CONF_WRONG_TYPE;
-    if (n < cmd->min || n > cmd->max)
+    v1 = atoi(v);
+    if (v1 < cmd->min || v1 > cmd->max)
         return SLS_CONF_OUT_RANGE;
-    v1 = (int)n;
     *np = v1;
     return SLS_CONF_OK;
 }

@@ -422,19 +422,6 @@ std::string CSLSDatabase::getPublisherFromPlayer(const std::string& player_id) {
     return "";
 }
 
-std::string CSLSDatabase::getPlayerFromPublisher(const std::string& publisher_id) {
-    if (!loadStreamIdsCacheIfNeeded()) {
-        return "";
-    }
-    std::shared_lock<std::shared_mutex> lock(m_cache_mutex);
-    for (const auto& entry : m_stream_ids_cache) {
-        if (entry.publisher == publisher_id) {
-            return entry.player;
-        }
-    }
-    return "";
-}
-
 bool CSLSDatabase::createApiKey(const std::string& name, const std::string& permissions, std::string& out_key) {
     std::lock_guard<std::mutex> lock(m_db_mutex);
     

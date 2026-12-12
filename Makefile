@@ -31,7 +31,6 @@ OBJS = $(OUTPUT_PATH)/SLSLog.o \
 	$(OUTPUT_PATH)/TCPRole.o\
 	$(OUTPUT_PATH)/SLSArray.o\
 	$(OUTPUT_PATH)/HttpClient.o\
-	$(OUTPUT_PATH)/SLSRecorder.o\
 	$(OUTPUT_PATH)/SLSDatabase.o\
 	$(OUTPUT_PATH)/SLSApiServer.o
 	

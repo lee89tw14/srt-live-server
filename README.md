@@ -46,21 +46,6 @@ IMPORTANT: Save this key securely. It will not be shown again.
 - `4002/udp`: Publisher port for an SRTLA receiver such as `srtla_rec` (`listen_publisher_srtla`; not published by `docker-compose.yml`)
 - `8080/tcp`: HTTP API port
 
-### Recording
-
-With recording on, every publish session is written to one file, `<record_path>/<player ID>/<UTC start time>.ts`, for example `/var/lib/sls/recordings/play_abc/20261209-154049Z.ts`. The file holds exactly the bytes the publisher sent, in order, without remuxing, so it is as good as the stream that reached the server. A session that sends no data leaves no file. Packets that never reached the server, even after SRT retransmission, are missing from the file as well.
-
-| `sls.conf` (`srt` block) | Environment variable (overrides) | Default in the shipped `sls.conf` | Meaning |
-|---|---|---|---|
-| `record` | `SLS_RECORD` | `off` | `on` or `off` |
-| `record_path` | `SLS_RECORD_DIR` | `/var/lib/sls/recordings` | absolute path; one subdirectory per player ID |
-| `record_max_days` | `SLS_RECORD_MAX_DAYS` | `7` | delete recordings older than this; `0` keeps them |
-| `record_max_gb` | `SLS_RECORD_MAX_GB` | `50` | delete the oldest recordings while the total is above this many GiB; `0` is no cap |
-
-A background thread deletes old recordings at start, when a session starts and every 10 minutes. It never deletes a file that is still being written, and it does not follow symlinks. If the disk fills up, recording stops for that session with an error in the log, and the stream itself goes on.
-
-Earlier versions had `record_hls`, `record_hls_segment_duration` and `record_hls_path_prefix`, which cut the stream into HLS segments. They were removed in 1.5.4, and `sls` refuses to start with them in `sls.conf`.
-
 ## API Usage
 
 See [API.md](API.md) for complete API documentation.

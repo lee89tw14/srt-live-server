@@ -24,7 +24,6 @@
 
 
 #include <stdio.h>
-#include <atomic>
 
 
 #include "SLSRecycleArray.hpp"
@@ -32,9 +31,7 @@
 
 const int DEFAULT_MAX_DATA_SIZE = 1024*1316;//about 5mbps*2sec
 
-static std::atomic<uint64_t> g_next_generation{1};
-
-CSLSRecycleArray::CSLSRecycleArray() : m_nGeneration(g_next_generation++)
+CSLSRecycleArray::CSLSRecycleArray()
 {
     m_nDataSize     = DEFAULT_MAX_DATA_SIZE;
     m_nWritePos     = 0;
@@ -124,23 +121,12 @@ int CSLSRecycleArray::get(char *data, int size, SLSRecycleArrayID *read_id, int 
     if (read_id->bFirst) {
         read_id->nReadPos   = m_nWritePos;
         read_id->nDataCount = m_nDataCount;
-        read_id->nGeneration = m_nGeneration;
     	read_id->bFirst     = false;
         sls_log(SLS_LOG_TRACE, "[%p]CSLSRecycleArray::get, the first time.", this);
         return SLS_OK;
     }
 
     CSLSLock lock(&m_rwclock, false);
-    if (read_id->nGeneration != m_nGeneration) {
-        // The publisher reconnected and this array replaced the one read_id
-        // points into. Start at this session's first byte, or at the oldest
-        // byte if the array has already wrapped.
-        read_id->nReadPos    = m_nDataCount >= m_nDataSize ? m_nWritePos : 0;
-        read_id->nDataCount  = 0;
-        read_id->nGeneration = m_nGeneration;
-        sls_log(SLS_LOG_INFO, "[%p]CSLSRecycleArray::get, new publisher session, reader starts at %d.",
-                this, read_id->nReadPos);
-    }
     if (read_id->nReadPos == m_nWritePos && m_nDataCount == read_id->nDataCount) {
         sls_log(SLS_LOG_TRACE, "[%p]CSLSRecycleArray::get, no new data.", this);
         return SLS_OK;

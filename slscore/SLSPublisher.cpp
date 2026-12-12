@@ -52,6 +52,11 @@ CSLSPublisher::~CSLSPublisher()
 int CSLSPublisher::init()
 {
     int ret = CSLSRole::init();
+    if (m_conf) {
+        sls_conf_server_t * server_conf = ((sls_conf_server_t *)m_conf);
+        strcpy(m_record_hls, server_conf->record_hls);
+        m_record_hls_segment_duration = server_conf->record_hls_segment_duration;
+    }
 
     return ret;
 }

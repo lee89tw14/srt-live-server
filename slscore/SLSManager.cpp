@@ -34,7 +34,6 @@
 #include "SLSMapData.hpp"
 #include "SLSMapPublisher.hpp"
 #include "SLSDatabase.hpp"
-#include "SLSRecorder.hpp"
 
 using json = nlohmann::json;
 
@@ -85,11 +84,6 @@ int CSLSManager::start()
         sls_set_log_file(conf_srt->log_file);
     }
 
-    if (!sls_record_configure(conf_srt->record, conf_srt->record_path,
-                              conf_srt->record_max_days, conf_srt->record_max_gb)) {
-        return SLS_ERROR;
-    }
-
     sls_conf_server_t * conf_server = (sls_conf_server_t *)conf_srt->child;
     if (!conf_server) {
         sls_log(SLS_LOG_INFO, "[%p]CSLSManager::start, no server info, please check the conf file.", this);
@@ -116,6 +110,7 @@ int CSLSManager::start()
         CSLSListener * p_pub = new CSLSListener();//deleted by groups
         p_pub->set_role_list(m_list_role);
         p_pub->set_conf(conf);
+        p_pub->set_record_hls_path_prefix(conf_srt->record_hls_path_prefix);
         p_pub->set_map_data("", &m_map_data[i]);
         p_pub->set_map_publisher(&m_map_publisher[i]);
         p_pub->set_listener_type(true); // Publisher listener
@@ -134,6 +129,7 @@ int CSLSManager::start()
             CSLSListener * p_srtla = new CSLSListener();
             p_srtla->set_role_list(m_list_role);
             p_srtla->set_conf(conf);
+            p_srtla->set_record_hls_path_prefix(conf_srt->record_hls_path_prefix);
             p_srtla->set_map_data("", &m_map_data[i]);
             p_srtla->set_map_publisher(&m_map_publisher[i]);
             p_srtla->set_listener_type(true); // Publisher listener
@@ -153,6 +149,7 @@ int CSLSManager::start()
         CSLSListener * p_play = new CSLSListener();//deleted by groups
         p_play->set_role_list(m_list_role);
         p_play->set_conf(conf);
+        p_play->set_record_hls_path_prefix(conf_srt->record_hls_path_prefix);
         p_play->set_map_data("", &m_map_data[i]);
         p_play->set_map_publisher(&m_map_publisher[i]);
         p_play->set_listener_type(false); // Player listener

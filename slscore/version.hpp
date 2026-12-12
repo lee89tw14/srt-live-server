@@ -26,6 +26,6 @@
 
 #define SLS_MAJOR_VERSION "1"
 #define SLS_MIN_VERSION "5"
-#define SLS_TEST_VERSION "4"
+#define SLS_TEST_VERSION "3"
 
 #endif // _SLS_VERSION_HPP_ 

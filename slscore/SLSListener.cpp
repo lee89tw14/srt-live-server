@@ -35,7 +35,6 @@
 #include "SLSPlayer.hpp"
 #include "common.hpp"
 #include "SLSDatabase.hpp"
-#include "SLSRecorder.hpp"
 
 using json = nlohmann::json;
 
@@ -97,6 +96,7 @@ CSLSListener::CSLSListener()
     m_idle_streams_timeout_role = 0;
     m_stat_info = std::string("");
     memset(m_http_url_role, 0, URL_MAX_LEN);
+    memset(m_record_hls_path_prefix, 0, URL_MAX_LEN);
     m_is_publisher_listener = false;
     m_is_srtla_listener = false;
     // Default path, will be overridden by configuration
@@ -130,6 +130,13 @@ void CSLSListener::set_role_list(CSLSRoleList *list_role)
 void CSLSListener::set_map_publisher(CSLSMapPublisher * publisher)
 {
 	m_map_publisher = publisher;
+}
+
+void CSLSListener::set_record_hls_path_prefix(char *path)
+{
+    if (path != NULL && strlen(path) > 0) {
+        strcpy(m_record_hls_path_prefix, path);
+    }
 }
 
 void CSLSListener::set_listener_type(bool is_publisher)
@@ -473,6 +480,10 @@ int CSLSListener::handler()
         std::string stat_info = std::string(tmp);
         pub->set_stat_info_base(stat_info);
         pub->set_http_url(m_http_url_role);
+        //set hls record path
+        snprintf(tmp, sizeof(tmp), "%s/%d/%s",
+                m_record_hls_path_prefix, m_port, key_stream_name);
+        pub->set_record_hls_path(tmp);
 
         sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, new pub=%p, key_stream_name=%s.",
                 this, pub, key_stream_name);
@@ -497,13 +508,6 @@ int CSLSListener::handler()
         }
         pub->set_map_publisher(m_map_publisher);
         pub->set_map_data(key_stream_name, m_map_data);
-        // Start before the role joins the worker list, so no packet is missed.
-        // Recordings are filed under the player ID: the publisher ID is the
-        // secret that lets anyone publish.
-        if (sls_record_conf().enabled) {
-            std::string player = CSLSDatabase::getInstance().getPlayerFromPublisher(key_stream_name);
-            pub->start_recording(player.empty() ? std::string("unknown") : player);
-        }
         pub->on_connect();
         m_list_role->push(pub);
         sls_log(SLS_LOG_INFO, "[%p]CSLSListener::handler, new publisher[%s:%d], key_stream_name=%s.",

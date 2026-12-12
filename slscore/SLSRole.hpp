@@ -36,7 +36,6 @@
 #include "SLSLock.hpp"
 #include "common.hpp"
 #include "HttpClient.hpp"
-#include "SLSRecorder.hpp"
 
 
 enum SLS_ROLE_STATE {
@@ -104,7 +103,7 @@ public :
     int         check_http_client();
     int         check_http_passed();
 
-    void        start_recording(const std::string &name);
+    void        set_record_hls_path(const char *hls_path);
 protected:
     CSLSSrt     *m_srt;
     bool         m_is_write;//listener: 0, publisher: 0, player: 1
@@ -138,10 +137,21 @@ protected:
     std::string   m_stat_info_base;
     CHttpClient  *m_http_client;
 
-    CSLSRecorder  m_recorder;
+    char          m_record_hls[SHORT_STR_MAX_LEN];
+    int           m_record_hls_ts_fd ;
+    char          m_record_hls_ts_filename[URL_MAX_LEN];
+    int           m_record_hls_vod_fd ;
+    char          m_record_hls_vod_filename[URL_MAX_LEN];
+    char          m_record_hls_path[URL_MAX_LEN];
+    int64_t       m_record_hls_begin_tm_ms ;
+    int           m_record_hls_segment_duration;
+    float         m_record_hls_target_duration;
 
     int  handler_write_data();
     int  handler_read_data(int64_t *last_read_time=NULL);
+    void record_data2hls(char *data, int len);
+    void check_hls_file();
+    void close_hls_file();
 private:
 
 };
